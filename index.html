@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>星尘团子 · Stardust Tamago</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <!-- 战斗 HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="bar hp">
+        <span class="bar-icon">❤</span>
+        <div class="bar-track"><div id="hpFill" class="bar-fill"></div></div>
+        <span id="hpText" class="bar-text">100/100</span>
+      </div>
+      <div class="bar xp">
+        <span class="bar-icon">★</span>
+        <div class="bar-track"><div id="xpFill" class="bar-fill"></div></div>
+        <span id="lvText" class="bar-text">Lv.1</span>
+      </div>
+    </div>
+    <div class="hud-center">
+      <div id="waveText" class="wave-text">第 1 波</div>
+      <div id="timerText" class="timer-text">00:00</div>
+    </div>
+    <div class="hud-right">
+      <div id="killText" class="kill-text">击杀 0</div>
+      <button id="btnPause" class="icon-btn" title="暂停">❚❚</button>
+    </div>
+    <div id="itemStrip" class="item-strip"></div>
+  </div>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <!-- 主菜单 -->
+  <section id="screen-title" class="screen">
+    <div class="title-wrap">
+      <div class="logo-star">✦</div>
+      <h1 class="logo">星尘团子</h1>
+      <p class="logo-sub">STARDUST TAMAGO</p>
+      <p class="logo-desc">一只圆滚滚的小团子，在星尘草原上挡住一波又一波的怪物。</p>
+
+      <div class="mode-row" id="modeRow">
+        <button class="mode-btn active" data-mode="stage">
+          <span class="mode-name">关卡模式</span>
+          <span class="mode-desc">10 波 · 两场 Boss</span>
+        </button>
+        <button class="mode-btn" data-mode="endless">
+          <span class="mode-name">无尽模式</span>
+          <span class="mode-desc">无限波次 · 刷分</span>
+        </button>
+      </div>
+
+      <div class="diff-row" id="diffRow">
+        <button class="diff-btn" data-diff="easy">简单</button>
+        <button class="diff-btn active" data-diff="normal">中等</button>
+        <button class="diff-btn" data-diff="hard">困难</button>
+      </div>
+
+      <div class="title-actions">
+        <button id="btnStart" class="big-btn">开始冒险</button>
+        <button id="btnCamp" class="ghost-btn">营地 · 养成</button>
+      </div>
+
+      <div class="meta-line">
+        <span>星尘 <b id="titleStardust">0</b></span>
+        <span class="dot">·</span>
+        <span>最佳 <b id="titleBest">—</b></span>
+      </div>
+      <p class="hint">WASD / 方向键移动 · 自动攻击 · 升级三选一</p>
+    </div>
+  </section>
+
+  <!-- 营地 -->
+  <section id="screen-camp" class="screen hidden">
+    <div class="panel">
+      <h2 class="panel-title">星尘营地</h2>
+      <p class="panel-sub">星尘 <b id="campStardust">0</b> · 永久强化，下一局立刻生效</p>
+      <div id="campList" class="camp-list"></div>
+      <div class="panel-actions">
+        <button id="btnCampBack" class="ghost-btn">返回</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 选择装备 -->
+  <section id="screen-loadout" class="screen hidden">
+    <div class="panel wide">
+      <h2 class="panel-title">开局三选一</h2>
+      <p class="panel-sub">每件装备都有 蓝 → 黄 → 红 三条词条，升级时逐步解锁</p>
+      <div class="loadout-grid" id="loadoutGrid"></div>
+      <div class="panel-actions">
+        <button id="btnLoadoutBack" class="ghost-btn">返回</button>
+        <button id="btnGo" class="big-btn" disabled>先选一件装备</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结算 -->
+  <section id="screen-result" class="screen hidden">
+    <div class="panel result-panel">
+      <div id="resultBadge" class="result-badge">胜利</div>
+      <h2 id="resultTitle" class="panel-title">这一局结束啦</h2>
+      <div class="result-score" id="resultScore">0</div>
+      <div class="result-sub" id="resultSub">得分</div>
+      <div class="result-stats" id="resultStats"></div>
+      <div class="result-items" id="resultItems"></div>
+      <div class="stardust-gain">获得星尘 <b id="resultStardust">0</b></div>
+      <div class="panel-actions">
+        <button id="btnAgain" class="big-btn">再来一局</button>
+        <button id="btnShare" class="ghost-btn">复制挑战链接</button>
+        <button id="btnToTitle" class="ghost-btn">回主菜单</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 升级三选一 -->
+  <div id="levelup" class="overlay hidden">
+    <div class="levelup-head">
+      <span class="lv-badge" id="lvBadge">Lv.2</span>
+      <span>选择一张强化</span>
+    </div>
+    <div id="cardRow" class="card-row"></div>
+  </div>
+
+  <!-- 暂停 -->
+  <div id="pause" class="overlay hidden">
+    <div class="panel small">
+      <h2 class="panel-title">暂停中</h2>
+      <p class="panel-sub" id="pauseInfo">——</p>
+      <div class="panel-actions column">
+        <button id="btnResume" class="big-btn">继续</button>
+        <button id="btnUnrotatePause" class="ghost-btn">退出横屏</button>
+        <button id="btnQuit" class="ghost-btn">放弃本局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 触摸摇杆 -->
+  <div id="joy" class="hidden"><div id="joyKnob"></div></div>
+</div>
+
+<!-- 竖屏提示：放在 stage 外，避免被缩放 -->
+<div id="rotateHint" class="rotate-hint hidden">
+  <div class="rotate-emoji">📱</div>
+  <div class="rotate-title">横过来玩更舒服</div>
+  <p class="rotate-desc">横屏视野更大，手指不挡屏幕<br />开了方向锁定的话，需要先解锁</p>
+  <button id="btnForceLandscape" class="big-btn rotate-skip">一键横屏（全屏）</button>
+  <button id="btnRotateSkip" class="ghost-btn rotate-skip2">仍然竖屏玩</button>
+</div>
+
+<!-- 手动横屏时的退出按钮（不随画面旋转） -->
+<button id="btnUnrotate" class="unrotate hidden">退出横屏</button>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
