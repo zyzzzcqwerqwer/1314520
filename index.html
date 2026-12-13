@@ -869,6 +869,33 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
   margin-bottom: 4px;
 }
 
+/* ── 固定轮盘 / 药瓶 ─────────────────────────────── */
+#joy { position: absolute; }
+.potion-btn { position: absolute; }
+
+/* ── 布局编辑 ───────────────────────────────────── */
+#layoutEdit { z-index: 46; background: rgba(8, 6, 14, 0.9); }
+.layout-tip { position: absolute; top: 24px; font-size: var(--fs-body); color: var(--ink-dim); }
+.layout-handle {
+  position: absolute;
+  width: 120px; height: 120px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 2px dashed var(--accent);
+  border-radius: 50%;
+  background: rgba(143, 199, 255, 0.08);
+  touch-action: none;
+  cursor: grab;
+}
+.layout-handle:active { cursor: grabbing; }
+.layout-handle span {
+  position: absolute; bottom: -24px;
+  font-size: var(--fs-aux); color: var(--ink-dim); white-space: nowrap;
+}
+.layout-circle { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
+#layoutPotion { width: 64px; height: 64px; }
+.layout-pot { font-size: 30px; }
+.layout-actions { position: absolute; bottom: 24px; display: flex; gap: 10px; }
+
 </style>
 </head>
 <body>
@@ -878,7 +905,6 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
   <!-- 战斗 HUD -->
   <div id="hud" class="hidden">
     <div class="hud-left">
-      <button id="btnSettings" class="gear-btn" title="本场详情（Esc）">⚙</button>
       <div class="hud-bars">
         <div class="bar hp">
           <span class="bar-icon">❤</span>
@@ -899,7 +925,8 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
     <div class="hud-right">
       <div id="killText" class="kill-text">击杀 0</div>
       <button id="btnPotion" class="potion-btn hidden" title="使用小药瓶（E）">🧪<span id="potionCount">0</span></button>
-    <button id="btnPause" class="icon-btn" title="暂停">❚❚</button>
+      <button id="btnSettings" class="gear-btn" title="设置（Esc）">⚙</button>
+      <button id="btnPause" class="icon-btn" title="暂停">❚❚</button>
     </div>
     <div id="itemStrip" class="item-strip"></div>
   </div>
@@ -1081,10 +1108,23 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
         </div>
       </div>
       <div class="panel-actions">
+        <button id="btnLayoutEdit" class="ghost-btn">调整布局</button>
         <button id="btnUnrotatePause" class="ghost-btn">退出横屏</button>
         <button id="btnQuit" class="ghost-btn">放弃本局</button>
         <button id="btnResume" class="big-btn">继续</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 布局调整 -->
+  <div id="layoutEdit" class="overlay hidden">
+    <div class="layout-tip">拖动轮盘和药瓶，放到顺手的位置</div>
+    <div id="layoutJoy" class="layout-handle"><div class="layout-circle"></div><span>移动轮盘</span></div>
+    <div id="layoutPotion" class="layout-handle"><div class="layout-pot">🧪</div><span>药瓶</span></div>
+    <div class="layout-actions">
+      <button id="btnLayoutReset" class="ghost-btn">重置</button>
+      <button id="btnLayoutCancel" class="ghost-btn">取消</button>
+      <button id="btnLayoutSave" class="big-btn">保存</button>
     </div>
   </div>
 
@@ -1201,7 +1241,7 @@ const ENEMIES = {
   shooter: {
     name: '吐弹花', tag: '远程', hp: 52, speed: 38, dmg: 8, xp: 2, r: 15,
     color: '#ffc9de', accent: '#e88ab0', ai: 'ranged',
-    keepDist: 270, fireCd: 2.6, bulletSpeed: 195,
+    keepDist: 270, fireCd: 3.1, bulletSpeed: 195,
     desc: '会保持距离，朝你吐弹幕',
   },
   elite: {
@@ -1223,7 +1263,7 @@ const WEAPONS = {
     id: 'sling', slot: 'weapon', name: '星尘弹弓', color: '#7ec8ff', emoji: '✦',
     desc: '自动锁定最近的敌人，射出可穿透的星弹',
     feel: '轻快的「嗖、啪」——命中冒星屑，暴击有清脆的爆点',
-    base: { dmg: 11, cd: 0.42, speed: 680, pierce: 0, range: 385 },
+    base: { dmg: 10.5, cd: 0.4, speed: 680, pierce: 0, range: 385 },
     affixes: {
       blue: [
         { id: 'dmg',    name: '星屑', desc: '伤害 +10%', mods: { atk: 1.10 } },
@@ -1430,7 +1470,7 @@ const PETS = {
     id: 'ghost', slot: 'pet', name: '小幽灵', color: '#c3b6ff', emoji: '👻',
     desc: '漂浮在你身边，定期向最近的敌人吐出追踪灵魂弹',
     feel: '轻飘飘的「咻」，灵魂弹自带拖尾',
-    base: { dmg: 9, cd: 1.2, speed: 300, range: 380 },
+    base: { dmg: 10, cd: 1.0, speed: 300, range: 380 },
     affixes: {
       blue: [
         { id: 'range', name: '游魂', desc: '索敌距离 +6%', mods: { area: 1.06 } },
@@ -1461,7 +1501,7 @@ const PETS = {
     id: 'gargoyle', slot: 'pet', name: '石像鬼', color: '#a9b6c8', emoji: '🗿',
     desc: '环绕你飞行，用身体撞开靠近的敌人',
     feel: '沉闷的「咚」，撞上时有石屑飞溅',
-    base: { dmg: 12, radius: 64, angSpeed: 2.2, hitCd: 0.5 },
+    base: { dmg: 14, radius: 64, angSpeed: 2.2, hitCd: 0.5 },
     affixes: {
       blue: [
         { id: 'big',   name: '大回旋', desc: '环绕半径 +6%', mods: { area: 1.06 } },
@@ -1492,7 +1532,7 @@ const PETS = {
     id: 'firefly', slot: 'pet', name: '萤火虫', color: '#ffd166', emoji: '✨',
     desc: '召唤类：定时召唤火灵，火灵会飞向敌人自爆',
     feel: '细碎的「啾啾」爆炸，萤王会召唤护盾虫与自爆虫',
-    base: { dmg: 40, cd: 3.0, max: 5, speed: 170, explodeR: 60, life: 8 },
+    base: { dmg: 44, cd: 1.5, max: 3, speed: 170, explodeR: 60, life: 8 },
     affixes: {
       blue: [
         { id: 'haste', name: '召速', desc: '召唤间隔 -7.5%', mods: { cd: 0.925 } },
@@ -1510,6 +1550,7 @@ const PETS = {
         { id: 'resonance', name: '共鸣', desc: '一只火灵爆炸时引爆附近火灵（连锁）', mods: { fireflyChain: 1 } },
         { id: 'starFire', name: '星火', desc: '爆炸后原地留下火种（半径 50，3 秒）', mods: { ffStarFire: 1 } },
         { id: 'wildfire', name: '燎原', desc: '每击杀 1 个敌人，爆炸范围永久 +1%（最多 +50%）', mods: { ffGrow: 1 } },
+        { id: 'spirits', name: '元素精灵', desc: '召唤的火灵随机化为火/冰/雷精灵：火精灵范围更大并点燃，冰精灵爆炸减速，雷精灵爆炸连锁闪电', mods: { ffSpirits: 1 } },
         {
           id: 'king', name: '萤王',
           desc: '前置「繁灵」≥2 层（无尽 ≥4 层）：替换召唤逻辑，每 5 秒召唤 1 只护盾虫 + 1 只自爆虫；护盾虫给玩家套盾，自爆虫飞向敌人自爆并产出 3 只小萤火虫',
@@ -1630,6 +1671,13 @@ const SKINS = [
 function skinById(id) {
   return SKINS.find((s) => s.id === id) || SKINS[0];
 }
+
+// BOSS 召唤的小怪池（权重）；以后加新怪只要往这里追加
+const BOSS_MINIONS = [
+  { type: 'slime',   w: 60 }, // 普通
+  { type: 'shooter', w: 25 }, // 远程
+  { type: 'shield',  w: 15 }, // 护盾
+];
 
 /* ── rng.js ── */
 // 可复现随机数：同 seed 同结果，用于"挑战链接"和回放。
@@ -2086,7 +2134,7 @@ function recompute(s) {
     static: 0, charge: 0, judgment: 0, paralyze: 0, magnetStorm: 0, staticBoom: 0,
     turnRate: 1, soulCharge: 0, soulDevour: 0, soulSplit: 0, soulResonance: 0,
     hitRadius: 1, shieldDmg: 1, colossus: 1, knockback: 0, momentum: 0, quake: 0, bigHit: 0, shatter: 0,
-    ffIgnite: 0, ffEmber: 0, ffStarFire: 0, ffGrow: 0, ffKing: 0,
+    ffIgnite: 0, ffEmber: 0, ffStarFire: 0, ffGrow: 0, ffKing: 0, ffSpirits: 0,
     summonMax: 0, summonSpeed: 1, summonAdd: 0,
     pierce: 0, projAdd: 0, orbitAdd: 0, targetsAdd: 0, chain: 0, bouncesAdd: 0,
     burn: 0, slowOnHit: 0, slowBoost: 0, freezeChance: 0, stunChance: 0,
@@ -2169,7 +2217,7 @@ function startWave(s, n) {
 function updateWave(s, dt) {
   if (s.bossWave) {
     if (s.enemies.length === 0) {
-      s.tier = (s.tier || 0) + 2; // 精英/BOSS 通过 → 血量与攻击各升 2 挡
+      s.tier = (s.tier || 0) + 1; // 精英/BOSS 通过 → 血量与攻击各升 1 挡
       nextWave(s);
     }
     return;
@@ -2648,15 +2696,18 @@ function spawnSummon(s, type, x, y) {
   const def = ITEM_GROUPS.pet.firefly;
   const isBomb = type === 'bomb';
   const isShield = type === 'shield';
+  const element = (m.ffSpirits > 0 && !isShield)
+    ? ['fire', 'ice', 'thunder'][Math.floor(s.rng() * 3)]
+    : null;
   s.summons.push({
-    type,
+    type, element,
     x: x + (s.rng() - 0.5) * 50,
     y: y + (s.rng() - 0.5) * 50,
     r: isShield ? 9 : isBomb ? 11 : 8,
     speed: def.base.speed * m.summonSpeed,
     life: isBomb ? 6 : isShield ? 6 : def.base.life,
     dmg: def.base.dmg * m.atk * (isBomb ? 2 : 1),
-    radius: def.base.explodeR * m.area * (1 + 0.01 * (s.fireflyGrow || 0)) * (isBomb ? 1.4 : 1),
+    radius: def.base.explodeR * m.area * (1 + 0.01 * (s.fireflyGrow || 0)) * (isBomb ? 1.4 : 1) * (element === 'fire' ? 1.2 : 1),
     target: null,
     dead: false,
   });
@@ -2709,9 +2760,16 @@ function explodeSummon(s, sm) {
         e.heatStacks = Math.min(5, (e.heatStacks || 0) + 1);
         e.heatT = 5;
       }
+      if (sm.element === 'fire' && !e.dead) {
+        e.burnT = Math.max(e.burnT, 3);
+        e.burnDps = Math.max(e.burnDps, 4 * m.atk);
+      }
+      if (sm.element === 'ice' && !e.dead) {
+        applySlow(e, 0.5, 2);
+      }
     }
   }
-  burst(s, sm.x, sm.y, sm.radius, '#ffe066');
+  burst(s, sm.x, sm.y, sm.radius, sm.element === 'fire' ? '#ffb066' : sm.element === 'ice' ? '#a5d8ff' : sm.element === 'thunder' ? '#fff3a8' : '#ffe066');
 
   if (m.ffStarFire > 0) {
     s.zones.push({
@@ -2723,6 +2781,14 @@ function explodeSummon(s, sm) {
   if (sm.type === 'bomb') {
     for (let i = 0; i < 3; i++) spawnSummon(s, 'firefly', sm.x, sm.y);
     s.shake = Math.max(s.shake, 5);
+  }
+
+  if (sm.element === 'thunder') {
+    const t = nearestEnemy(s, sm.x, sm.y, 240);
+    if (t && !t.dead) {
+      damageEnemy(s, t, sm.dmg * 0.6, { impact: 'thunder' });
+      s.fx.push({ kind: 'chain', pts: [{ x: sm.x, y: sm.y }, { x: t.x, y: t.y }], life: 0.18, maxLife: 0.18 });
+    }
   }
 
   if (m.fireflyChain > 0 && sm.type === 'firefly') {
@@ -3137,18 +3203,21 @@ function updateBoss(s, e, dt) {
     }
   }
 
-  const speedMul = (e.phase === 3 ? 1.7 : 1) * (e.enraged ? 8 : 1);
+  // 每次转阶段加一点移速：阶段1 ×1.0，阶段2 ×1.10，阶段3 ×1.6
+  const speedMul = (e.phase === 3 ? 1.6 : e.phase === 2 ? 1.10 : 1) * (e.enraged ? 8 : 1);
   applyMove(e, p.x, p.y, e.speed * e.slowMul * speedMul, dt);
 
   e.summonCd -= dt;
   if (e.summonCd <= 0) {
-    e.summonCd = e.phase === 1 ? 7 : 10;
+    e.summonCd = e.phase === 1 ? 9 : 13;
     const n = e.phase === 1 ? 2 : 1;
+    const pool = BOSS_MINIONS.map((m) => [m.type, m.w]);
     for (let i = 0; i < n; i++) {
       const a = s.rng() * Math.PI * 2;
       const sx = e.x + Math.cos(a) * 70;
       const sy = e.y + Math.sin(a) * 70;
-      s.enemies.push(makeMinion(s, 'slime', sx, sy));
+      const type = pickWeighted(s.rng, pool);
+      s.enemies.push(makeMinion(s, type, sx, sy));
     }
     s.sfx.push('summon');
   }
@@ -3180,10 +3249,10 @@ function updateBoss(s, e, dt) {
 
 function makeMinion(s, type, x, y) {
   const def = ENEMIES[type];
-  const hp = Math.round(def.hp * (1 + s.wave * 0.12) * s.diff.hp);
+  const hp = Math.round(def.hp * (1 + s.wave * 0.12) * s.diff.hp * 0.6);
   return {
     id: s.nextId++, type, x, y, hp, maxHp: hp, shield: 0, maxShield: 0,
-    r: def.r, speed: def.speed, dmg: Math.round(def.dmg * s.diff.dmg), xp: def.xp,
+    r: def.r, speed: def.speed, dmg: Math.round(def.dmg * s.diff.dmg * 0.75), xp: def.xp,
     boss: false, elite: false, ai: 'chase', keepDist: 0, fireCd: 0, bulletSpeed: 0,
     color: def.color, accent: def.accent,
     hitCd: 0, flash: 0, slowT: 0, slowMul: 1, burnT: 0, burnDps: 0,
@@ -4087,7 +4156,11 @@ function drawSummons(ctx, s, now) {
   if (!s.summons || !s.summons.length) return;
   for (const sm of s.summons) {
     if (sm.dead) continue;
-    const color = sm.type === 'shield' ? '#8fd3ff' : sm.type === 'bomb' ? '#ff7043' : '#ffd166';
+    const color = sm.element === 'fire' ? '#ff7a2f'
+      : sm.element === 'ice' ? '#6fc3ff'
+      : sm.element === 'thunder' ? '#ffd84d'
+      : sm.type === 'shield' ? '#8fd3ff'
+      : sm.type === 'bomb' ? '#ff7043' : '#ffd166';
     const r = (sm.r || 8) * 1.6;
     const rg = ctx.createRadialGradient(sm.x, sm.y, 0, sm.x, sm.y, r);
     rg.addColorStop(0, 'rgba(255,255,255,0.95)');
@@ -4097,6 +4170,15 @@ function drawSummons(ctx, s, now) {
     ctx.beginPath();
     ctx.arc(sm.x, sm.y, r, 0, TAU);
     ctx.fill();
+    if (sm.element) {
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.75;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(sm.x, sm.y, r * 0.72, 0, TAU);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     // 小翅膀
     const flap = Math.sin(now * 0.02 + sm.x * 0.1) * 2;
     ctx.strokeStyle = 'rgba(255,255,255,0.7)';
@@ -6151,12 +6233,8 @@ if (isTouch) {
   stageEl.addEventListener('touchstart', (e) => {
     initAudio();
     if (!game || game.status !== 'playing' || paused || e.touches.length > 1) return;
-    const t = e.touches[0];
-    const p = stagePoint(t.clientX, t.clientY);
-    joyOrigin = { sx: t.clientX, sy: t.clientY };
-    joy.style.left = `${p.x - 60}px`;
-    joy.style.top = `${p.y - 60}px`;
-    joy.classList.remove('hidden');
+    const rect = joy.getBoundingClientRect();
+    joyOrigin = { sx: rect.left + rect.width / 2, sy: rect.top + rect.height / 2 };
   }, { passive: true });
 
   stageEl.addEventListener('touchmove', (e) => {
@@ -6167,14 +6245,13 @@ if (isTouch) {
     const dir = screenToGameDir(rawX, rawY);
     touchDir.x = Math.max(-1, Math.min(1, dir.x));
     touchDir.y = Math.max(-1, Math.min(1, dir.y));
-    joyKnob.style.transform = `translate(${touchDir.x * 34}px, ${touchDir.y * 34}px)`;
+    joyKnob.style.transform = 'translate(' + (touchDir.x * 34) + 'px, ' + (touchDir.y * 34) + 'px)';
   }, { passive: true });
 
   const endTouch = () => {
     joyOrigin = null;
     touchDir = { x: 0, y: 0 };
     joyKnob.style.transform = '';
-    joy.classList.add('hidden');
   };
   stageEl.addEventListener('touchend', endTouch);
   stageEl.addEventListener('touchcancel', endTouch);
@@ -6283,6 +6360,7 @@ function startRun() {
   showHud();
   updateHud(game);
   updatePotion(game);
+  if (isTouch) { applyLayout(); joy.classList.remove('hidden'); }
 
   const warm = Number(new URLSearchParams(location.search).get('warmup') || 0);
   if (warm > 0) {
@@ -6324,6 +6402,7 @@ function startRun() {
 function onRunEnd() {
   if (!game || !game.result) return;
   hideHud();
+  joy.classList.add('hidden');
   hideLevelUp();
   hidePause();
   const r = game.result;
@@ -6346,6 +6425,7 @@ function togglePause() {
     renderSettings(game);
     showPause(`${ui.mode === 'stage' ? `第 ${game.wave} 波` : `无尽 · 第 ${game.wave} 波`} · 击杀 ${game.kills} · 伤害 ${Math.round(game.damage.total).toLocaleString()}`);
   } else hidePause();
+  joy.classList.toggle('hidden', paused || !isTouch);
 }
 
 function pickCard(card) {
@@ -6539,6 +6619,24 @@ function boot() {
       showScreen('screen-title');
     }
   });
+  // 布局：轮盘 / 药瓶位置
+  applyLayout();
+  bindLayoutDrag(document.getElementById('layoutJoy'), 60, 60);
+  bindLayoutDrag(document.getElementById('layoutPotion'), 32, 32);
+  document.getElementById('btnLayoutEdit').addEventListener('click', openLayoutEdit);
+  document.getElementById('btnLayoutSave').addEventListener('click', saveLayout);
+  document.getElementById('btnLayoutCancel').addEventListener('click', closeLayoutEdit);
+  document.getElementById('btnLayoutReset').addEventListener('click', () => {
+    layout = { ...DEFAULT_LAYOUT };
+    applyLayout();
+    placeLayoutHandles();
+  });
+
+  if (new URLSearchParams(location.search).get('layout') === '1') {
+    document.getElementById('layoutEdit').classList.remove('hidden');
+    placeLayoutHandles();
+  }
+
   // 兑换码：1314520 解锁全部皮肤
   const redeemBox = document.getElementById('redeemBox');
   const redeemMsg = document.getElementById('redeemMsg');
@@ -6643,6 +6741,85 @@ function boot() {
   requestAnimationFrame(loop);
 }
 
+// ─── 布局（轮盘 / 药瓶位置）──────────────────────────────
+const LAYOUT_KEY = 'stardust_tamago_layout_v1';
+const DEFAULT_LAYOUT = { joyX: 0.13, joyY: 0.76, potionX: 0.9, potionY: 0.58 };
+let layout = { ...DEFAULT_LAYOUT };
+try {
+  const raw = localStorage.getItem(LAYOUT_KEY);
+  if (raw) layout = { ...DEFAULT_LAYOUT, ...JSON.parse(raw) };
+} catch (e) { /* ignore */ }
+
+function applyLayout() {
+  const joy = document.getElementById('joy');
+  if (joy) {
+    joy.style.left = (layout.joyX * 1280 - 60) + 'px';
+    joy.style.top = (layout.joyY * 720 - 60) + 'px';
+  }
+  const pot = document.getElementById('btnPotion');
+  if (pot) {
+    pot.style.left = (layout.potionX * 1280 - 26) + 'px';
+    pot.style.top = (layout.potionY * 720 - 26) + 'px';
+    pot.style.right = 'auto';
+    pot.style.bottom = 'auto';
+  }
+}
+
+function placeLayoutHandles() {
+  const lj = document.getElementById('layoutJoy');
+  const lp = document.getElementById('layoutPotion');
+  lj.style.left = (layout.joyX * 1280 - 60) + 'px';
+  lj.style.top = (layout.joyY * 720 - 60) + 'px';
+  lp.style.left = (layout.potionX * 1280 - 32) + 'px';
+  lp.style.top = (layout.potionY * 720 - 32) + 'px';
+}
+
+function bindLayoutDrag(el, hw, hh) {
+  let drag = null;
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    drag = { px: e.clientX, py: e.clientY, left: parseFloat(el.style.left) || 0, top: parseFloat(el.style.top) || 0 };
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const stageRect = document.getElementById('stage').getBoundingClientRect();
+    const scale = stageRect.width / 1280;
+    let nx = drag.left + (e.clientX - drag.px) / scale;
+    let ny = drag.top + (e.clientY - drag.py) / scale;
+    nx = Math.max(-30, Math.min(1280 - hw * 2 + 30, nx));
+    ny = Math.max(-30, Math.min(720 - hh * 2 + 30, ny));
+    el.style.left = nx + 'px';
+    el.style.top = ny + 'px';
+  });
+  const stop = () => { drag = null; };
+  el.addEventListener('pointerup', stop);
+  el.addEventListener('pointercancel', stop);
+}
+
+function openLayoutEdit() {
+  hidePause();
+  placeLayoutHandles();
+  document.getElementById('layoutEdit').classList.remove('hidden');
+}
+
+function closeLayoutEdit() {
+  document.getElementById('layoutEdit').classList.add('hidden');
+  const info = document.getElementById('pauseInfo');
+  showPause(info ? info.textContent : '');
+}
+
+function saveLayout() {
+  const lj = document.getElementById('layoutJoy');
+  const lp = document.getElementById('layoutPotion');
+  layout.joyX = ((parseFloat(lj.style.left) || 0) + 60) / 1280;
+  layout.joyY = ((parseFloat(lj.style.top) || 0) + 60) / 720;
+  layout.potionX = ((parseFloat(lp.style.left) || 0) + 32) / 1280;
+  layout.potionY = ((parseFloat(lp.style.top) || 0) + 32) / 720;
+  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch (e) { /* ignore */ }
+  applyLayout();
+  closeLayoutEdit();
+}
 boot();
 
 // ─── 皮肤 ────────────────────────────────────────────────
