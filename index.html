@@ -896,6 +896,43 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
 .layout-pot { font-size: 30px; }
 .layout-actions { position: absolute; bottom: 24px; display: flex; gap: 10px; }
 
+/* 图鉴词条：装备基础数值 */
+.codex-stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px; }
+.codex-stat {
+  display: flex; align-items: baseline; gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.codex-stat em { font-style: normal; font-size: var(--fs-aux); color: var(--ink-faint); }
+.codex-stat b { font-size: var(--fs-aux); font-family: var(--mono); color: var(--ink); font-weight: 700; }
+
+/* ── 手机：皮肤与图鉴压缩，避免滚动 ────────────── */
+.codex-body { max-height: 380px; }
+
+@media (max-width: 900px) {
+  .skin-grid { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .skin-card { padding: 8px; }
+  .skin-preview { height: 62px; margin-bottom: 6px; }
+  .skin-preview canvas { width: 58px; height: 58px; }
+  .skin-desc { display: none; }
+  .skin-name { font-size: var(--fs-aux); }
+  .skin-status { margin-top: 4px; }
+  .dex-grid { grid-template-columns: repeat(3, 1fr); }
+  .codex-item-head { margin-bottom: 6px; }
+}
+
+/* 开局提示的第二行（灰色） */
+.banner-sub {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--fs-body);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--ink-dim);
+}
+
 </style>
 </head>
 <body>
@@ -5946,15 +5983,25 @@ function hidePause() { $('pause').classList.add('hidden'); }
 
 // ─── 横幅 ────────────────────────────────────────────────
 let bannerTimer = null;
-function banner(text, ms = 1800) {
+let bannerHideTimer = null;
+function banner(text, ms = 1800, sub = '') {
   const el = $('banner');
-  el.textContent = text;
+  el.innerHTML = sub
+    ? `${text}<span class="banner-sub">${sub}</span>`
+    : text;
   el.classList.remove('hidden');
+  el.style.opacity = '1';
+  el.style.transition = 'none';
   el.style.animation = 'none';
   void el.offsetWidth;
   el.style.animation = '';
+  el.style.transition = 'opacity 0.4s ease';
   clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(() => el.classList.add('hidden'), ms);
+  clearTimeout(bannerHideTimer);
+  bannerTimer = setTimeout(() => {
+    el.style.opacity = '0';
+    bannerHideTimer = setTimeout(() => el.classList.add('hidden'), 420);
+  }, ms);
 }
 
 // ─── 结算 ────────────────────────────────────────────────
@@ -6067,6 +6114,29 @@ function renderCodex() {
   info.className = 'codex-item-head';
   info.innerHTML = `<span class="dex-name">${it.emoji} ${it.name}</span><span class="dex-desc" style="min-height:0">${it.desc}</span>`;
   body.appendChild(info);
+
+  const LABELS = {
+    dmg: '伤害', cd: '攻击间隔', speed: '弹速', range: '射程', radius: '半径',
+    pierce: '穿透', arc: '扇形', targets: '目标', duration: '持续', slow: '减速',
+    bounces: '弹跳', chainRange: '连锁距离', explodeR: '爆炸范围', max: '场上上限',
+    life: '存活', angSpeed: '转速', hitCd: '命中间隔',
+  };
+  const fmt = (k, v) => {
+    if (k === 'slow') return Math.round(v * 100) + '%';
+    if (k === 'cd' || k === 'duration' || k === 'life' || k === 'hitCd') return Number(v).toFixed(2) + 's';
+    if (k === 'arc') return Math.round((v * 180) / Math.PI) + '°';
+    return String(v);
+  };
+  const base = it.base || {};
+  const stats = document.createElement('div');
+  stats.className = 'codex-stats';
+  let html = '';
+  for (const k of Object.keys(LABELS)) {
+    if (base[k] == null) continue;
+    html += `<span class="codex-stat"><em>${LABELS[k]}</em><b>${fmt(k, base[k])}</b></span>`;
+  }
+  stats.innerHTML = html;
+  body.appendChild(stats);
 
   for (const color of ['blue', 'yellow', 'red']) {
     for (const a of it.affixes[color] || []) {
@@ -6396,7 +6466,11 @@ function startRun() {
   }
 
   banner(ui.mode === 'stage' ? '第 1 波 · 它们来了' : '无尽模式 · 活下去', 1600);
-  if (isTouch) setTimeout(() => banner('按住屏幕拖动移动 · 自动攻击', 2400), 1700);
+  setTimeout(() => banner(
+    isTouch ? '按住屏幕拖动移动 · 自动攻击' : 'WASD / 方向键移动 · 自动攻击',
+    2000,
+    '初始暴击 10% · 暴击伤害 150%'
+  ), 1700);
 }
 
 function onRunEnd() {
