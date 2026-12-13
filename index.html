@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<title>星尘团子 · Stardust Tamago</title>
+<title>宇宙旅人 · Cosmic Traveler</title>
 <style>
-﻿/* 星尘团子 · 界面样式 */
+﻿/* 宇宙旅人 · 界面样式 */
 :root {
   --ink: #f4f1ff;
   --ink-dim: #b9b3d6;
@@ -696,6 +696,179 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
 /* 去掉淡入淡出：避免半透明残影 */
 .screen, .overlay { animation: none !important; }
 
+/* ── 标题页横向布局 ───────────────────────────────── */
+.title-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 54px;
+  width: 100%;
+  max-width: 1180px;
+}
+.title-main {
+  flex: 0 0 auto;
+  width: 540px;
+  text-align: center;
+}
+.side-card {
+  width: 148px;
+  height: 200px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.side-card:hover { background: var(--panel-2); }
+.side-icon { font-size: 34px; line-height: 1; }
+.side-label { font-size: var(--fs-title); font-weight: 700; }
+.side-sub { font-size: var(--fs-aux); font-style: italic; color: var(--ink-faint); }
+.side-art { margin-top: 4px; }
+.side-art canvas { width: 86px; height: 86px; display: block; }
+
+/* 标题页整体压缩一点，保证手机上不滚动 */
+#screen-title { padding: 0; }
+#screen-title .logo { font-size: 52px; }
+#screen-title .logo-desc { margin-bottom: 18px; }
+#screen-title .mode-row { margin-bottom: 10px; }
+#screen-title .diff-row { margin-bottom: 18px; }
+#screen-title .title-actions { margin-bottom: 14px; }
+#screen-title .meta-line { margin-top: 0; }
+
+@media (max-width: 900px) {
+  .title-layout { gap: 18px; }
+  .side-card { width: 108px; height: 168px; }
+  .side-art canvas { width: 68px; height: 68px; }
+  .title-main { width: 460px; }
+}
+
+/* ── 右侧上下两卡 ─────────────────────────────────── */
+.side-col { display: flex; flex-direction: column; gap: 12px; flex: 0 0 auto; }
+.side-card.small { width: 148px; height: 94px; gap: 2px; }
+.side-card.small .side-icon { font-size: 24px; }
+.side-card.small .side-label { font-size: var(--fs-body); }
+.side-card.small .side-sub { font-size: var(--fs-aux); }
+
+/* ── 图鉴 ─────────────────────────────────────────── */
+.codex-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.tab-btn {
+  font: inherit;
+  font-size: var(--fs-aux);
+  padding: 7px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+  letter-spacing: 0.08em;
+}
+.tab-btn.active { background: rgba(255, 255, 255, 0.06); color: var(--ink); border-color: var(--ink-dim); }
+.codex-body { min-height: 300px; max-height: 56vh; overflow-y: auto; padding-right: 4px; }
+.dex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.dex-card { border: 1px solid var(--line-soft); border-radius: 14px; padding: 12px; }
+.dex-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.dex-dot { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 auto; }
+.dex-name { font-size: var(--fs-body); font-weight: 700; }
+.dex-tag { margin-left: auto; font-size: var(--fs-aux); color: var(--ink-faint); }
+.dex-desc { font-size: var(--fs-aux); font-style: italic; color: var(--ink-dim); line-height: 1.6; min-height: 38px; }
+.dex-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: var(--fs-aux); font-family: var(--mono); color: var(--ink-faint); }
+
+.item-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.item-chip-btn {
+  font: inherit;
+  font-size: var(--fs-aux);
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+.item-chip-btn.active { border-color: var(--ink-dim); color: var(--ink); background: rgba(255, 255, 255, 0.05); }
+.codex-item-head { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+.affix-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; }
+.affix-row + .affix-row { border-top: 1px solid var(--line-soft); }
+.affix-color { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: 0 0 auto; }
+.affix-name { font-size: var(--fs-body); font-weight: 600; min-width: 110px; }
+.affix-desc { font-size: var(--fs-aux); color: var(--ink-dim); line-height: 1.6; }
+
+@media (max-width: 900px) {
+  .dex-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* 面板不要弹出动画，避免半透明残影 */
+.panel { animation: none !important; }
+
+/* 开局卡：内容变少后居中，避免下半截空着 */
+.start-card { justify-content: center; min-height: 158px; }
+.start-desc { margin-top: 2px; }
+
+/* ── 手机适配修正：舞台是固定 1280×720 缩放，不要按视口重排 */
+.screen { overflow: hidden; }
+.panel { max-height: calc(100% - 36px); }
+.panel.wide { width: 940px; }
+
+@media (max-width: 900px) {
+  /* 撤回竖排/缩宽，保持舞台内的桌面布局 */
+  .card-row { flex-direction: row; gap: 14px; }
+  .up-card { width: 240px; min-height: 190px; }
+  .panel.wide { width: 940px; }
+  .loadout-grid { grid-template-columns: repeat(3, 1fr); }
+  .start-row { grid-template-columns: repeat(3, 1fr); }
+  .result-stats { grid-template-columns: repeat(4, 1fr); }
+  .item-strip { max-width: 420px; }
+  .title-layout { gap: 28px; }
+  .side-card { width: 128px; height: 176px; }
+  .title-main { width: 500px; }
+}
+
+/* 标题页背景：自转月球 */
+#screen-title { background: #0b0814; }
+#titleBg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+#screen-title .title-layout { position: relative; z-index: 1; }
+
+/* ── 兑换码 ───────────────────────────────────────── */
+.skin-actions { justify-content: space-between; align-items: center; }
+.redeem-wrap { display: flex; align-items: center; gap: 8px; }
+.redeem-box { display: flex; align-items: center; gap: 6px; }
+.redeem-input {
+  font: inherit;
+  font-size: var(--fs-aux);
+  padding: 8px 14px;
+  width: 150px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  outline: none;
+}
+.redeem-input:focus { border-color: var(--ink-dim); }
+.redeem-input::placeholder { color: var(--ink-faint); }
+.redeem-msg { font-size: var(--fs-aux); font-style: italic; color: var(--ink-faint); }
+.redeem-msg.ok { color: var(--accent); }
+.redeem-msg.bad { color: var(--hp); }
+
+/* 皮肤面板头部：标题左、兑换码右 */
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
 </style>
 </head>
 <body>
@@ -735,47 +908,70 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
 
   <!-- 主菜单 -->
   <section id="screen-title" class="screen">
-    <div class="title-wrap">
-      <div class="logo-star">✦</div>
-      <h1 class="logo">星尘团子</h1>
-      <p class="logo-sub">STARDUST TAMAGO</p>
-      <p class="logo-desc">一只圆滚滚的小团子，在星尘草原上挡住一波又一波的怪物。</p>
+    <canvas id="titleBg" width="1280" height="720"></canvas>
+    <div class="title-layout">
+      <!-- 左：皮肤入口 -->
+      <button id="btnTitleSkins" class="side-card">
+        <span class="side-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6a2.3 2.3 0 1 1 2 2.3c-.5.1-.8.5-.8.9v.6"/><path d="M12 10.4 3.9 15.9a1.3 1.3 0 0 0 .7 2.4h14.8a1.3 1.3 0 0 0 .7-2.4L12 10.4z"/></svg></span>
+        <span class="side-label">皮肤</span>
+        <span class="side-sub" id="titleSkinName">旅人</span>
+        <span class="side-art"><canvas id="titleSkinArt" width="96" height="96"></canvas></span>
+      </button>
 
-      <div class="mode-row" id="modeRow">
-        <button class="mode-btn active" data-mode="stage">
-          <span class="mode-name">关卡模式</span>
-          <span class="mode-desc">10 波 · 两场 Boss</span>
+      <!-- 中：主区 -->
+      <div class="title-main">
+        <div class="logo-star">✦</div>
+        <h1 class="logo">宇宙旅人</h1>
+        <p class="logo-sub">COSMIC TRAVELER</p>
+        <p class="logo-desc">一只圆滚滚的小团子，在星尘草原上挡住一波又一波的怪物。</p>
+
+        <div class="mode-row" id="modeRow">
+          <button class="mode-btn active" data-mode="stage">
+            <span class="mode-name">关卡模式</span>
+            <span class="mode-desc">10 波 · 两场 Boss</span>
+          </button>
+          <button class="mode-btn" data-mode="endless">
+            <span class="mode-name">无尽模式</span>
+            <span class="mode-desc">无限波次 · 刷分</span>
+          </button>
+        </div>
+
+        <div class="diff-row" id="diffRow">
+          <button class="diff-btn" data-diff="easy">简单</button>
+          <button class="diff-btn active" data-diff="normal">中等</button>
+          <button class="diff-btn" data-diff="hard">困难</button>
+        </div>
+
+        <div class="title-actions">
+          <button id="btnStart" class="big-btn">开始冒险</button>
+        </div>
+
+        <div class="meta-line">
+          星尘 <b id="titleStardust">0</b>
+          <span class="dot">·</span>最佳 <b id="titleBest">—</b>
+        </div>
+      </div>
+
+      <!-- 右：营地 + 图鉴 -->
+      <div class="side-col">
+        <button id="btnCamp" class="side-card small">
+          <span class="side-icon">⛺</span>
+          <span class="side-label">营地</span>
+          <span class="side-sub">永久强化</span>
         </button>
-        <button class="mode-btn" data-mode="endless">
-          <span class="mode-name">无尽模式</span>
-          <span class="mode-desc">无限波次 · 刷分</span>
+        <button id="btnCodex" class="side-card small">
+          <span class="side-icon">📖</span>
+          <span class="side-label">图鉴</span>
+          <span class="side-sub">怪物 · 词条</span>
         </button>
       </div>
-
-      <div class="diff-row" id="diffRow">
-        <button class="diff-btn" data-diff="easy">简单</button>
-        <button class="diff-btn active" data-diff="normal">中等</button>
-        <button class="diff-btn" data-diff="hard">困难</button>
-      </div>
-
-      <div class="title-actions">
-        <button id="btnStart" class="big-btn">开始冒险</button>
-        <button id="btnCamp" class="ghost-btn">营地 · 养成</button>
-      </div>
-
-      <div class="meta-line">
-        <span>星尘 <b id="titleStardust">0</b></span>
-        <span class="dot">·</span>
-        <span>最佳 <b id="titleBest">—</b></span>
-      </div>
-      <p class="hint">WASD / 方向键移动 · 自动攻击 · 升级三选一</p>
     </div>
   </section>
 
   <!-- 营地 -->
   <section id="screen-camp" class="screen hidden">
     <div class="panel">
-      <h2 class="panel-title">星尘营地</h2>
+      <h2 class="panel-title">旅人营地</h2>
       <p class="panel-sub">星尘 <b id="campStardust">0</b> · 永久强化，下一局立刻生效</p>
       <div id="campList" class="camp-list"></div>
       <div class="panel-actions">
@@ -788,8 +984,20 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
   <!-- 皮肤 -->
   <section id="screen-skins" class="screen hidden">
     <div class="panel wide">
-      <h2 class="panel-title">皮肤</h2>
-      <p class="panel-sub">选择团子的外观 · 星尘 <b id="skinStardust">0</b></p>
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">皮肤</h2>
+          <p class="panel-sub">选择团子的外观 · 星尘 <b id="skinStardust">0</b></p>
+        </div>
+        <div class="redeem-wrap">
+          <button id="btnRedeem" class="ghost-btn">兑换码</button>
+          <span id="redeemBox" class="redeem-box hidden">
+            <input id="redeemInput" class="redeem-input" maxlength="16" placeholder="输入兑换码" />
+            <button id="btnRedeemGo" class="big-btn">确认</button>
+          </span>
+          <span id="redeemMsg" class="redeem-msg"></span>
+        </div>
+      </div>
       <div id="skinGrid" class="skin-grid"></div>
       <template id="skinCardTpl"><div class="skin-preview"></div></template>
       <div class="panel-actions">
@@ -798,6 +1006,21 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
     </div>
   </section>
 
+  <!-- 图鉴 -->
+  <section id="screen-codex" class="screen hidden">
+    <div class="panel wide">
+      <h2 class="panel-title">图鉴</h2>
+      <p class="panel-sub">怪物特性 · 装备与词条</p>
+      <div class="codex-tabs">
+        <button id="tabEnemies" class="tab-btn active">怪物</button>
+        <button id="tabAffixes" class="tab-btn">词条</button>
+      </div>
+      <div id="codexBody" class="codex-body"></div>
+      <div class="panel-actions">
+        <button id="btnCodexBack" class="ghost-btn">返回</button>
+      </div>
+    </div>
+  </section>
   <!-- 选择装备 -->
   <section id="screen-loadout" class="screen hidden">
     <div class="panel wide">
@@ -883,7 +1106,7 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
 
 <script type="module">
 /* ── config.js ── */
-// 星尘团子 · 全局配置与内容表
+// 宇宙旅人 · 全局配置与内容表
 // 所有数值集中在这里，改平衡不用动逻辑代码。
 
 const WORLD = { w: 1280, h: 720 };
@@ -1374,8 +1597,8 @@ function metaCost(upg, level) {
 // price 为 0 表示默认拥有；body/shade/belly 控制团子配色，其余为配件开关
 const SKINS = [
   {
-    id: 'default', name: '原味团子', price: 0,
-    desc: '默认外观：圆滚滚的奶油团子',
+    id: 'default', name: '旅人', price: 0,
+    desc: '默认外观：圆滚滚的小旅人',
     body: '#fff4dc', shade: '#e8c48a', belly: '#f3d9a8',
   },
   {
@@ -4997,6 +5220,395 @@ function drawSkinIdle(ctx, s, x, y, skin, t) {
   }
 }
 
+// 标题页皮肤动态展示：每款一个原地动作
+function drawSkinShowcase(ctx, skin, w, h, t) {
+  ctx.clearRect(0, 0, w, h);
+  const scale = Math.min(w, h) / 110;
+  const x = 55;
+  const y = 62;
+  const base = { ...skin, hat: null, umbrellaHat: skin.hat };
+
+  ctx.save();
+  ctx.scale(scale, scale);
+
+  if (skin.id === 'lotus') {
+    // 撑伞转圈圈：身体左右摆，伞面旋转
+    const sway = Math.sin(t * 0.9) * 0.16;
+    ctx.save();
+    ctx.translate(x, y + 18);
+    ctx.rotate(sway);
+    ctx.translate(-x, -(y + 18));
+    drawSkinPreview(ctx, base, w / scale, h / scale);
+    ctx.restore();
+
+    const spin = t * 0.9;
+    ctx.save();
+    ctx.translate(x, y - 26 + Math.sin(t * 0.9) * 2);
+    ctx.rotate(sway * 1.4);
+    // 伞面
+    ctx.fillStyle = '#7bd8b0';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 27, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#4fae86';
+    ctx.lineWidth = 1.4;
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 8, -1);
+      ctx.lineTo(i * 5.5, 8);
+      ctx.stroke();
+    }
+    // 伞顶小尖
+    ctx.beginPath();
+    ctx.moveTo(0, -9); ctx.lineTo(2, -13); ctx.lineTo(-2, -13);
+    ctx.closePath(); ctx.fillStyle = '#5fb98f'; ctx.fill();
+    ctx.restore();
+
+    // 伞柄
+    ctx.strokeStyle = '#8a6a45';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 26 + Math.sin(t * 0.9) * 2);
+    ctx.lineTo(x + 6, y - 2);
+    ctx.stroke();
+
+    // 转圈飘出的小花瓣
+    for (let i = 0; i < 4; i++) {
+      const a = spin + i * (Math.PI / 2);
+      const r = 30 + Math.sin(t * 2 + i) * 4;
+      const px = x + Math.cos(a) * r;
+      const py = y - 10 + Math.sin(a) * 9;
+      ctx.globalAlpha = 0.55 + Math.sin(t * 3 + i) * 0.25;
+      ctx.fillStyle = '#ffc2d6';
+      ctx.beginPath();
+      ctx.ellipse(px, py, 2.4, 1.6, a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    return;
+  }
+
+  if (skin.id === 'moon') {
+    // 乘船原地划动
+    const bob = Math.sin(t * 2.1) * 1.6;
+    ctx.save();
+    ctx.translate(x, y + 20 + bob);
+    ctx.fillStyle = '#5d4f7d';
+    ctx.beginPath(); ctx.ellipse(0, 0, 31, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#8d7bb0';
+    ctx.beginPath(); ctx.ellipse(0, -2.5, 27, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(0, bob * 0.35);
+    drawSkinPreview(ctx, base, w / scale, h / scale);
+    ctx.restore();
+
+    // 船桨
+    const ang = -0.55 + Math.sin(t * 2.1) * 0.55;
+    ctx.save();
+    ctx.translate(x + 13, y + 14 + bob);
+    ctx.rotate(ang);
+    ctx.strokeStyle = '#a58a63';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(19, 9); ctx.stroke();
+    ctx.fillStyle = '#c9a66b';
+    ctx.beginPath(); ctx.ellipse(20, 10, 5.5, 3, 0.45, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 水面月光
+    for (let i = 0; i < 3; i++) {
+      const ph = (t * 0.5 + i / 3) % 1;
+      ctx.globalAlpha = 0.5 * (1 - ph);
+      ctx.fillStyle = '#ffe9a3';
+      ctx.beginPath();
+      ctx.arc(x - 22 + i * 20, y + 26 - ph * 8, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    return;
+  }
+
+  if (skin.id === 'frost') {
+    // 挥刀
+    drawSkinPreview(ctx, base, w / scale, h / scale);
+    const cyc = t % 3;
+    if (cyc < 0.5) {
+      const k = cyc / 0.5;
+      const swing = -1.5 + (1 - Math.pow(1 - k, 2.2)) * 2.6;
+      ctx.save();
+      ctx.globalAlpha = 0.75 * (1 - k);
+      ctx.strokeStyle = '#cfe4ff';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(x, y, 34, swing - 0.9, swing + 0.1);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(swing);
+      ctx.fillStyle = '#5d6780';
+      ctx.beginPath(); ctx.roundRect(-12, -2.4, 14, 4.8, 2); ctx.fill();
+      ctx.fillStyle = '#c0c8d8';
+      ctx.beginPath(); ctx.roundRect(2, -4.5, 3, 9, 1.5); ctx.fill();
+      const grad = ctx.createLinearGradient(5, 0, 46, 0);
+      grad.addColorStop(0, '#e8f2ff');
+      grad.addColorStop(1, '#cfe0f7');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(5, -2.4);
+      ctx.quadraticCurveTo(26, -3, 46, -1);
+      ctx.lineTo(48, 0);
+      ctx.quadraticCurveTo(28, 1.2, 5, 2);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+    return;
+  }
+
+  // 默认 / 藕花：呼吸 + 轻微摆动
+  ctx.save();
+  ctx.translate(x, y + 18);
+  ctx.rotate(Math.sin(t * 0.7) * 0.05);
+  ctx.translate(-x, -(y + 18));
+  drawSkinPreview(ctx, base, w / scale, h / scale);
+  ctx.restore();
+
+  if (skin.id === 'leaf') {
+    // 露珠
+    for (let i = 0; i < 2; i++) {
+      const ph = ((t * 0.5) + i * 0.5) % 1;
+      ctx.globalAlpha = 0.75 * (1 - ph);
+      ctx.fillStyle = '#bfe9ff';
+      ctx.beginPath();
+      ctx.ellipse(x - 16 + i * 32, y - 24 + ph * 22, 1.8, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.restore();
+}
+
+// 按脚底位置绘制皮肤小人
+function drawSkinAt(ctx, skin, px, py, s) {
+  ctx.save();
+  ctx.translate(px - 55 * s, py - 62 * s);
+  drawSkinPreview(ctx, skin, 110 * s, 110 * s);
+  ctx.restore();
+}
+
+// 标题页背景：自转月球 + 在月面行走的角色
+function drawTitleScene(ctx, w, h, t, skin) {
+  const TAU = Math.PI * 2;
+
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#120d1f');
+  sky.addColorStop(1, '#08050e');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  for (let i = 0; i < 150; i++) {
+    const sx = (((i * 977) % 997) / 997) * w;
+    const sy = (((i * 613) % 991) / 991) * h * 0.85;
+    const tw = 0.45 + 0.55 * Math.abs(Math.sin(t * 1.1 + i * 0.7));
+    ctx.globalAlpha = 0.1 + 0.45 * tw;
+    ctx.fillStyle = '#cfd8ff';
+    ctx.fillRect(sx, sy, 1.6, 1.6);
+  }
+  ctx.globalAlpha = 1;
+
+  drawMeteors(ctx, w, h, t);
+
+  const cx = w * 0.5;
+  const cy = h + 505;
+  const R = 620;
+  const rot = t * 0.06;
+
+  // 光晕
+  const haloR = R * 1.08;
+  const halo = ctx.createRadialGradient(cx, cy, R * 0.97, cx, cy, haloR);
+  halo.addColorStop(0, 'rgba(255, 246, 214, 0.22)');
+  halo.addColorStop(1, 'rgba(255, 246, 214, 0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(cx, cy, haloR, 0, TAU); ctx.fill();
+
+  // 月面
+  const mg0 = ctx.createRadialGradient(cx - R * 0.22, cy - R * 0.26, R * 0.08, cx, cy, R);
+  mg0.addColorStop(0, '#fffdf4');
+  mg0.addColorStop(0.5, '#f4edd9');
+  mg0.addColorStop(0.84, '#e3d8bc');
+  mg0.addColorStop(1, '#cfc3a3');
+  ctx.fillStyle = mg0;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
+
+  // 月海
+  const MARIA = [
+    { lon: 0.7, lat: 0.78, r: 0.34 },
+    { lon: 2.1, lat: 1.1, r: 0.3 },
+    { lon: 3.5, lat: 0.86, r: 0.24 },
+    { lon: 5.1, lat: 0.62, r: 0.3 },
+    { lon: 4.3, lat: 1.28, r: 0.2 },
+    { lon: 1.4, lat: 1.35, r: 0.18 },
+  ];
+  for (const m of MARIA) {
+    const a = m.lon + rot;
+    const ca = Math.cos(a);
+    if (ca <= 0.05) continue;
+    const x = cx + R * Math.sin(a) * Math.sin(m.lat);
+    const y = cy - R * Math.cos(m.lat);
+    const rr = R * m.r;
+    const mg = ctx.createRadialGradient(x, y, 0, x, y, rr);
+    mg.addColorStop(0, `rgba(148, 138, 112, ${0.34 * ca})`);
+    mg.addColorStop(0.72, `rgba(158, 148, 122, ${0.2 * ca})`);
+    mg.addColorStop(1, 'rgba(170, 160, 134, 0)');
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.ellipse(x, y, rr * ca, rr * 0.92, 0, 0, TAU); ctx.fill();
+  }
+
+  // 陨石坑
+  for (let i = 0; i < 58; i++) {
+    const lon = (i * 2.399 + 0.4) % TAU;
+    const lat = 0.14 + (((i * 37) % 100) / 100) * 1.18;
+    const base = 5 + ((i * 53) % 26);
+    const a = lon + rot;
+    const ca = Math.cos(a);
+    if (ca <= 0.07) continue;
+    const x = cx + R * Math.sin(a) * Math.sin(lat);
+    const y = cy - R * Math.cos(lat);
+    const rx = base * ca * (0.9 + Math.sin(lat) * 0.25);
+    const ry = base * (0.55 + Math.sin(lat) * 0.45);
+    const rr = Math.max(rx, ry);
+
+    const cg = ctx.createRadialGradient(x, y, 0, x, y, rr);
+    cg.addColorStop(0, `rgba(150, 140, 116, ${0.22 * ca})`);
+    cg.addColorStop(0.72, `rgba(158, 148, 124, ${0.14 * ca})`);
+    cg.addColorStop(1, 'rgba(170, 160, 136, 0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.fill();
+
+    ctx.strokeStyle = `rgba(255, 252, 238, ${0.28 * ca})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx * 0.9, ry * 0.9, 0, Math.PI * 0.15, Math.PI * 0.85);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+
+  // 边缘亮线
+  ctx.strokeStyle = 'rgba(255, 250, 226, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cx, cy, R - 1, 0, TAU); ctx.stroke();
+
+  // 角色：沿弧面一直往前走，到边缘沉下去，再从另一头走上来
+  const span = 0.9;
+  const speed = 0.055;
+  const u = ((t * speed) % span + span) % span;
+  const alpha = u - span / 2;
+  const edgeFade = Math.min(1, Math.min(u, span - u) / 0.07);
+
+  const px = cx + R * Math.sin(alpha);
+  const py = cy - R * Math.cos(alpha);
+
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, edgeFade);
+  ctx.fillStyle = 'rgba(60, 50, 30, 0.35)';
+  ctx.beginPath(); ctx.ellipse(px, py + 2, 16, 4, 0, 0, TAU); ctx.fill();
+
+  const bob = Math.abs(Math.sin(t * 6)) * 1.8;
+  ctx.translate(px, py - bob);
+  drawSkinAt(ctx, skin, 0, 0, 0.56);
+  ctx.restore();
+}
+// 流星：短促的、长而慢的，偶尔一颗大流星
+function drawMeteors(ctx, w, h, t) {
+  const rnd = (seed, n) => {
+    const v = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
+    return v - Math.floor(v);
+  };
+
+  const drawStreak = (seed, p, r, great) => {
+    const alpha = Math.sin(p * Math.PI);
+    if (alpha <= 0.01) return;
+
+    const y0 = rnd(seed, 4) * h * (great ? 0.35 : 0.5);
+    const x0 = great
+      ? w * (0.55 + rnd(seed, 5) * 0.4)
+      : w * (0.1 + rnd(seed, 5) * 0.85);
+    const ang = 2.42 + rnd(seed, 6) * 0.22;
+    const dist = great ? 820 + r * 420 : 110 + r * 360;
+    const trail = great ? 280 + r * 140 : 55 + r * 90;
+    const width = great ? 3.2 : 1.4 + r * 1.2;
+
+    const dx = Math.cos(ang);
+    const dy = -Math.sin(ang) * 0.62;
+    const headX = x0 + dx * dist * p;
+    const headY = y0 + dy * dist * p;
+    const tailX = headX - dx * trail;
+    const tailY = headY - dy * trail;
+
+    const g = ctx.createLinearGradient(tailX, tailY, headX, headY);
+    g.addColorStop(0, 'rgba(180, 210, 255, 0)');
+    g.addColorStop(0.65, `rgba(200, 225, 255, ${(great ? 0.7 : 0.5) * alpha})`);
+    g.addColorStop(1, `rgba(255, 255, 255, ${0.95 * alpha})`);
+    ctx.strokeStyle = g;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(tailX, tailY);
+    ctx.lineTo(headX, headY);
+    ctx.stroke();
+
+    if (great) {
+      const hg = ctx.createRadialGradient(headX, headY, 0, headX, headY, 18);
+      hg.addColorStop(0, `rgba(255, 255, 255, ${0.85 * alpha})`);
+      hg.addColorStop(0.4, `rgba(190, 220, 255, ${0.35 * alpha})`);
+      hg.addColorStop(1, 'rgba(160, 200, 255, 0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.arc(headX, headY, 18, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.92 * alpha})`;
+    ctx.beginPath(); ctx.arc(headX, headY, great ? 3 : 2, 0, Math.PI * 2); ctx.fill();
+  };
+
+  // 普通流星：每 2 秒一颗，快慢长短随机
+  const period = 2.6;
+  const kNow = Math.floor(t / period);
+  for (let k = kNow - 1; k <= kNow + 1; k++) {
+    if (k < 0) continue;
+    const seed = k * 7919 + 13;
+    const dur = 0.95 + rnd(seed, 1) * 1.15;
+    const start = k * period + rnd(seed, 2) * period * 0.9;
+    const age = t - start;
+    if (age < 0 || age > dur) continue;
+    drawStreak(seed, age / dur, rnd(seed, 3), false);
+  }
+
+  // 大流星：约每 11 秒一颗，更长更慢更亮
+  const gp = 11;
+  const gk = Math.floor(t / gp);
+  for (let k = gk - 1; k <= gk; k++) {
+    if (k < 0) continue;
+    const seed = k * 4621 + 99;
+    const dur = 2.7 + rnd(seed, 1) * 1.1;
+    const start = k * gp + rnd(seed, 2) * gp * 0.65;
+    const age = t - start;
+    if (age < 0 || age > dur) continue;
+    drawStreak(seed, age / dur, rnd(seed, 3), true);
+  }
+}
+
 /* ── ui.js ── */
 // 界面层：菜单、HUD、升级卡、结算。只负责 DOM，不碰游戏逻辑。
 
@@ -5012,7 +5624,7 @@ const ui = {
   paused: false,
 };
 
-const SCREENS = ['screen-title', 'screen-camp', 'screen-skins', 'screen-loadout', 'screen-result'];
+const SCREENS = ['screen-title', 'screen-camp', 'screen-skins', 'screen-codex', 'screen-loadout', 'screen-result'];
 
 function showScreen(id) {
   for (const s of SCREENS) $(s).classList.toggle('hidden', s !== id);
@@ -5031,6 +5643,12 @@ function renderTitle(meta) {
   const key = `${ui.mode}:${ui.diff}`;
   const best = meta.best[key];
   $('titleBest').textContent = best ? best.score : '—';
+
+  const skin = SKINS.find((s) => s.id === (meta.skins?.equipped || 'default')) || SKINS[0];
+  const nm = $('titleSkinName');
+  if (nm) nm.textContent = skin.name;
+  const cv = $('titleSkinArt');
+  if (cv && cv.getContext) drawSkinPreview(cv.getContext('2d'), skin, 96, 96);
 }
 
 function syncModeButtons() {
@@ -5090,17 +5708,7 @@ function renderStartOptions(options, selected, onPick) {
       <div class="start-slot">${SLOT_NAMES[opt.slot]}</div>
       <div class="start-emoji">${def.emoji}</div>
       <div class="start-name">${def.name}</div>
-      <div class="start-desc">${def.desc}</div>
-      <div class="start-feel">「${def.feel}」</div>
-      <div class="start-tiers">
-        ${['blue', 'yellow', 'red'].map((t) => {
-          const list = def.affixes[t] || [];
-          const a = list[0];
-          if (!a) return '';
-          const more = list.length > 1 ? ` 等${list.length}条` : '';
-          return `<span class="tier-chip" style="color:${TIER_COLORS[t]}">${TIER_NAMES[t]}·${a.name}${more}</span>`;
-        }).join('')}
-      </div>`;
+      <div class="start-desc">${def.desc}</div>`;
     card.addEventListener('click', () => onPick(opt));
     row.appendChild(card);
   }
@@ -5317,6 +5925,78 @@ function renderSkins(meta, onPick) {
   }
   const sd = $('skinStardust');
   if (sd) sd.textContent = meta.stardust;
+}
+// ─── 图鉴 ────────────────────────────────────────────────
+const codex = { tab: 'enemies', item: 'sling' };
+
+function setCodexTab(tab) {
+  codex.tab = tab;
+  renderCodex();
+}
+
+function renderCodex() {
+  const body = $('codexBody');
+  if (!body) return;
+  const te = $('tabEnemies');
+  const ta = $('tabAffixes');
+  if (te) te.classList.toggle('active', codex.tab === 'enemies');
+  if (ta) ta.classList.toggle('active', codex.tab === 'affixes');
+  body.innerHTML = '';
+
+  if (codex.tab === 'enemies') {
+    const grid = document.createElement('div');
+    grid.className = 'dex-grid';
+    for (const key of Object.keys(ENEMIES)) {
+      const e = ENEMIES[key];
+      const card = document.createElement('div');
+      card.className = 'dex-card';
+      card.innerHTML =
+        `<div class="dex-head">` +
+        `<span class="dex-dot" style="background:${e.color}"></span>` +
+        `<span class="dex-name">${e.name}</span>` +
+        `<span class="dex-tag">${e.tag}</span>` +
+        `</div>` +
+        `<div class="dex-desc">${e.desc}</div>` +
+        `<div class="dex-stats"><span>HP ${e.hp}</span><span>DMG ${e.dmg}</span><span>SPD ${e.speed}</span><span>XP ${e.xp}</span></div>`;
+      grid.appendChild(card);
+    }
+    body.appendChild(grid);
+    return;
+  }
+
+  const items = [];
+  for (const slot of ['weapon', 'element', 'pet']) {
+    for (const id in ITEM_GROUPS[slot]) items.push(ITEM_GROUPS[slot][id]);
+  }
+  const tabs = document.createElement('div');
+  tabs.className = 'item-tabs';
+  for (const it of items) {
+    const b = document.createElement('button');
+    b.className = 'item-chip-btn' + (it.id === codex.item ? ' active' : '');
+    b.textContent = `${it.emoji} ${it.name}`;
+    b.addEventListener('click', () => { codex.item = it.id; renderCodex(); });
+    tabs.appendChild(b);
+  }
+  body.appendChild(tabs);
+
+  const it = items.find((x) => x.id === codex.item) || items[0];
+  codex.item = it.id;
+  const info = document.createElement('div');
+  info.className = 'codex-item-head';
+  info.innerHTML = `<span class="dex-name">${it.emoji} ${it.name}</span><span class="dex-desc" style="min-height:0">${it.desc}</span>`;
+  body.appendChild(info);
+
+  for (const color of ['blue', 'yellow', 'red']) {
+    for (const a of it.affixes[color] || []) {
+      const row = document.createElement('div');
+      row.className = 'affix-row';
+      row.innerHTML =
+        `<span class="affix-color" style="background:${TIER_COLORS[color]}"></span>` +
+        `<span class="affix-name" style="color:${TIER_COLORS[color]}">${a.name}</span>` +
+        `<span class="affix-desc">${a.desc}</span>`;
+      body.appendChild(row);
+    }
+  }
 }
 
 /* ── main.js ── */
@@ -5746,6 +6426,22 @@ function loop(now) {
 
   const view = game || idle;
   if (view) render(ctx, view, now);
+  // 标题页皮肤动态展示
+  const titleScreen = document.getElementById('screen-title');
+  if (titleScreen && !titleScreen.classList.contains('hidden')) {
+    const cv = document.getElementById('titleSkinArt');
+    if (cv && cv.getContext) {
+      const skinId = new URLSearchParams(location.search).get('skin') || meta.skins?.equipped || 'default';
+      const skin = SKINS.find((s) => s.id === skinId) || SKINS[0];
+      drawSkinShowcase(cv.getContext('2d'), skin, 96, 96, now / 1000);
+      const tbg = document.getElementById('titleBg');
+      if (tbg && tbg.getContext) {
+        const fixedT = new URLSearchParams(location.search).get('t');
+        drawTitleScene(tbg.getContext('2d'), tbg.width, tbg.height, fixedT ? Number(fixedT) : now / 1000, skin);
+      }
+    }
+  }
+
   requestAnimationFrame(loop);
 }
 
@@ -5813,16 +6509,71 @@ function boot() {
   document.getElementById('btnPause').addEventListener('click', togglePause);
   document.getElementById('btnPotion').addEventListener('click', tryPotion);
   document.getElementById('btnSettings').addEventListener('click', togglePause);
+  let skinFrom = 'title';
+  document.getElementById('btnCodex').addEventListener('click', () => {
+    renderCodex();
+    showScreen('screen-codex');
+  });
+  document.getElementById('btnCodexBack').addEventListener('click', () => {
+    renderTitle(meta);
+    showScreen('screen-title');
+  });
+  document.getElementById('tabEnemies').addEventListener('click', () => setCodexTab('enemies'));
+  document.getElementById('tabAffixes').addEventListener('click', () => setCodexTab('affixes'));
+  document.getElementById('btnTitleSkins').addEventListener('click', () => {
+    skinFrom = 'title';
+    renderSkins(meta, onSkinPick);
+    showScreen('screen-skins');
+  });
   document.getElementById('btnCampSkins').addEventListener('click', () => {
+    skinFrom = 'camp';
     renderSkins(meta, onSkinPick);
     showScreen('screen-skins');
   });
   document.getElementById('btnSkinBack').addEventListener('click', () => {
-    renderCamp(meta);
-    showScreen('screen-camp');
+    if (skinFrom === 'camp') {
+      renderCamp(meta);
+      showScreen('screen-camp');
+    } else {
+      renderTitle(meta);
+      showScreen('screen-title');
+    }
   });
+  // 兑换码：1314520 解锁全部皮肤
+  const redeemBox = document.getElementById('redeemBox');
+  const redeemMsg = document.getElementById('redeemMsg');
+  const redeemInput = document.getElementById('redeemInput');
+  function doRedeem() {
+    const v = (redeemInput.value || '').trim();
+    if (v === '1314520') {
+      for (const s of SKINS) if (!meta.skins.owned.includes(s.id)) meta.skins.owned.push(s.id);
+      saveMeta(meta);
+      renderSkins(meta, onSkinPick);
+      redeemMsg.textContent = '已解锁全部皮肤';
+      redeemMsg.className = 'redeem-msg ok';
+      redeemBox.classList.add('hidden');
+      redeemInput.value = '';
+    } else {
+      redeemMsg.textContent = '兑换码无效';
+      redeemMsg.className = 'redeem-msg bad';
+    }
+  }
+  document.getElementById('btnRedeem').addEventListener('click', () => {
+    redeemBox.classList.toggle('hidden');
+    if (!redeemBox.classList.contains('hidden')) redeemInput.focus();
+  });
+  document.getElementById('btnRedeemGo').addEventListener('click', doRedeem);
+  redeemInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doRedeem(); });
+  const rq = new URLSearchParams(location.search).get('redeem');
+  if (rq) { redeemInput.value = rq; doRedeem(); }
+
   // dev：?rich=1 给星尘，?skins=1 直接打开皮肤界面
   if (new URLSearchParams(location.search).get('rich') === '1') { meta.stardust = 5000; saveMeta(meta); }
+  if (new URLSearchParams(location.search).get('codex')) {
+    renderCodex();
+    if (new URLSearchParams(location.search).get('codex') === 'affix') setCodexTab('affixes');
+    showScreen('screen-codex');
+  }
   if (new URLSearchParams(location.search).get('skins') === '1') {
     renderSkins(meta, onSkinPick);
     showScreen('screen-skins');
