@@ -933,6 +933,44 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
   color: var(--ink-dim);
 }
 
+/* 标题页：标语英文翻译 */
+.logo-desc-en {
+  margin: -10px 0 16px;
+  font-size: var(--fs-aux);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: var(--ink-faint);
+}
+
+/* ── 关卡选择 ───────────────────────────────────── */
+.level-total { font-size: var(--fs-aux); color: var(--ink-dim); font-family: var(--mono); }
+.level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.level-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 16px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  transition: none;
+}
+.level-card:hover { border-color: var(--ink-dim); background: rgba(255, 255, 255, 0.06); }
+.level-card.locked { opacity: 0.35; cursor: not-allowed; }
+.level-card.cleared { border-color: rgba(255, 209, 102, 0.4); }
+.lv-no { font-size: var(--fs-body); font-weight: 700; }
+.lv-waves { font-size: var(--fs-aux); color: var(--ink-faint); }
+.lv-stars { font-size: var(--fs-aux); letter-spacing: 2px; color: var(--yellow); }
+
+.result-stars {
+  margin: 6px 0 2px;
+  font-size: 34px;
+  letter-spacing: 8px;
+  color: var(--yellow);
+  text-align: center;
+}
+
 </style>
 </head>
 <body>
@@ -987,12 +1025,12 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
         <div class="logo-star">✦</div>
         <h1 class="logo">宇宙旅人</h1>
         <p class="logo-sub">COSMIC TRAVELER</p>
-        <p class="logo-desc">一只圆滚滚的小团子，在星尘草原上挡住一波又一波的怪物。</p>
+        <p class="logo-desc">小小的旅人穿过星海，为星尘挡下不速之客。</p>
+        <p class="logo-desc-en">A little traveler crosses the sea of stars, shielding the stardust from intruders.</p>
 
         <div class="mode-row" id="modeRow">
           <button class="mode-btn active" data-mode="stage">
             <span class="mode-name">关卡模式</span>
-            <span class="mode-desc">10 波 · 两场 Boss</span>
           </button>
           <button class="mode-btn" data-mode="endless">
             <span class="mode-name">无尽模式</span>
@@ -1033,6 +1071,23 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
   </section>
 
   <!-- 营地 -->
+  <!-- 关卡选择 -->
+  <section id="screen-levels" class="screen hidden">
+    <div class="panel wide">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">关卡</h2>
+          <p class="panel-sub" id="levelDiffLine">难度 · 中等</p>
+        </div>
+        <div class="level-total" id="levelTotal">★ 0 / 30</div>
+      </div>
+      <div id="levelGrid" class="level-grid"></div>
+      <div class="panel-actions">
+        <button id="btnLevelBack" class="ghost-btn">返回</button>
+      </div>
+    </div>
+  </section>
+
   <section id="screen-camp" class="screen hidden">
     <div class="panel">
       <h2 class="panel-title">旅人营地</h2>
@@ -1105,6 +1160,7 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
       <h2 id="resultTitle" class="panel-title">这一局结束啦</h2>
       <div class="result-score" id="resultScore">0</div>
       <div class="result-sub" id="resultSub">得分</div>
+      <div id="resultStars" class="result-stars hidden"></div>
       <div class="result-stats" id="resultStats"></div>
       <div class="result-items" id="resultItems"></div>
       <div class="damage-panel">
@@ -1876,6 +1932,25 @@ function equipSkin(meta, id) {
   meta.skins.equipped = id;
   return true;
 }
+// ─── 关卡星级 ────────────────────────────────────────────
+function levelStars(meta, lv) {
+  return (meta.levels && meta.levels[lv]) || 0;
+}
+
+function setLevelStars(meta, lv, stars) {
+  if (!meta.levels) meta.levels = {};
+  if (stars > (meta.levels[lv] || 0)) meta.levels[lv] = stars;
+  saveMeta(meta);
+}
+
+// 已通关的最高关（第 1 关默认解锁）
+function maxUnlocked(meta, total = 10) {
+  let open = 1;
+  for (let i = 1; i <= total; i++) {
+    if (levelStars(meta, i) > 0) open = Math.max(open, i + 1);
+  }
+  return Math.min(open, total);
+}
 
 /* ── cards.js ── */
 // 升级三选一：装备词条（概率刷新）+ 新装备 + 通用词条
@@ -2107,13 +2182,14 @@ function applyMods(m, mods) {
 }
 
 // ─── 创建一局 ────────────────────────────────────────────
-function createRun({ mode = 'stage', difficulty = 'normal', seed = 1, startItem, startItems, meta = {}, skin = 'default' }) {
+function createRun({ mode = 'stage', difficulty = 'normal', seed = 1, startItem, startItems, meta = {}, skin = 'default', stageLevel = 1, maxWave = 0 }) {
   const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
   const s = {
     mode, diff, seed, rng: makeRng(seed),
     time: 0, wave: 0, waveTime: 0, waveDef: null, waveDur: 0,
     spawnAcc: 0, bossWave: false, nextId: 1,
     status: 'playing', paused: false, skin,
+    stageLevel, maxWave: maxWave || (mode === 'stage' ? STAGE_WAVES.length : Infinity),
     player: {
       x: WORLD.w / 2, y: WORLD.h / 2, r: PLAYER_BASE.r,
       hp: PLAYER_BASE.hp, maxHp: PLAYER_BASE.hp, aim: { x: 1, y: 0 },
@@ -2211,7 +2287,7 @@ function recompute(s) {
 
 // ─── 波次 ────────────────────────────────────────────────
 function startWave(s, n) {
-  if (s.mode === 'stage' && n > STAGE_WAVES.length) { finishRun(s, true); return; }
+  if (s.mode === 'stage' && n > (s.maxWave || STAGE_WAVES.length)) { finishRun(s, true); return; }
   s.wave = n;
   s.waveTime = 0;
   s.spawnAcc = 0;
@@ -2223,11 +2299,16 @@ function startWave(s, n) {
   const xpScale = 1 + (n - 1) * 0.05 + 0.05 * (s.tier || 0);
 
   if (s.mode === 'stage') {
-    const def = STAGE_WAVES[n - 1];
+    const M = s.maxWave || STAGE_WAVES.length;
+    const eliteAt = Math.ceil(M / 2);
+    let def = STAGE_WAVES[Math.min(n - 1, STAGE_WAVES.length - 1)];
+    if (n === M) def = { boss: 'boss' };
+    else if (n === eliteAt && M > 2) def = { boss: 'elite' };
+    const lv = s.stageLevel || 1;
     s.waveDef = {
       ...def,
-      hpScale: waveHpScale(n) * tierHp,
-      dmgScale: (1 + (n - 1) * 0.04) * tierDmg,
+      hpScale: waveHpScale(n) * tierHp * (1 + (lv - 1) * 0.06),
+      dmgScale: (1 + (n - 1) * 0.04) * tierDmg * (1 + (lv - 1) * 0.04),
       xpScale,
     };
     if (def.boss) {
@@ -3778,6 +3859,7 @@ function finishRun(s, won) {
     kills: s.kills,
     time: s.time,
     level: s.level,
+    stageLevel: s.stageLevel,
     stardust,
     mode: s.mode,
     difficulty: s.diff.id,
@@ -5739,11 +5821,12 @@ const $ = (id) => document.getElementById(id);
 const ui = {
   mode: 'stage',
   diff: 'normal',
+  level: 1,
   startItem: null, // { slot, id }
   paused: false,
 };
 
-const SCREENS = ['screen-title', 'screen-camp', 'screen-skins', 'screen-codex', 'screen-loadout', 'screen-result'];
+const SCREENS = ['screen-title', 'screen-camp', 'screen-skins', 'screen-codex', 'screen-levels', 'screen-loadout', 'screen-result'];
 
 function showScreen(id) {
   for (const s of SCREENS) $(s).classList.toggle('hidden', s !== id);
@@ -5864,7 +5947,7 @@ function updateHud(s) {
     lastHud.lv = s.level;
   }
   if (lastHud.wave !== s.wave) {
-    $('waveText').textContent = s.mode === 'stage' ? `第 ${s.wave} / 10 波` : `第 ${s.wave} 波`;
+    $('waveText').textContent = s.mode === 'stage' ? `第 ${s.wave} / ${s.maxWave || 10} 波` : `第 ${s.wave} 波`;
     lastHud.wave = s.wave;
   }
   const t = Math.floor(s.time);
@@ -6009,7 +6092,9 @@ function showResult(result, isBest) {
   const r = result;
   $('resultBadge').textContent = r.won ? '胜利' : '倒下了';
   $('resultBadge').classList.toggle('lose', !r.won);
-  $('resultTitle').textContent = r.won ? '你守住了星尘草原！' : '这一局结束啦';
+  $('resultTitle').textContent = r.won
+    ? (r.mode === 'stage' ? `第 ${r.stageLevel || 1} 关通过！` : '你在星海中守到了最后！')
+    : '这一局结束啦';
   $('resultScore').textContent = r.score.toLocaleString();
   $('resultSub').textContent = isBest ? '新纪录 · 得分' : '得分';
   const t = Math.floor(r.time);
@@ -6025,6 +6110,15 @@ function showResult(result, isBest) {
   }).join('');
   $('resultItems').innerHTML = items;
   $('resultStardust').textContent = r.stardust;
+  const st = $('resultStars');
+  if (st) {
+    if (r.stars) {
+      st.classList.remove('hidden');
+      st.textContent = '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars);
+    } else {
+      st.classList.add('hidden');
+    }
+  }
   renderDamage(r);
   showScreen('screen-result');
 }
@@ -6032,6 +6126,32 @@ function showResult(result, isBest) {
 function modeLabel() { return MODES[ui.mode].name; }
 function diffLabel() { return DIFFICULTIES[ui.diff].name; }
 
+// ─── 关卡选择 ────────────────────────────────────────────
+const LEVEL_COUNT = 10;
+const levelWaves = (lv) => (lv <= 5 ? 5 : lv);
+
+function renderLevels(meta, onPick, total = LEVEL_COUNT) {
+  const grid = $('levelGrid');
+  if (!grid) return;
+  $('levelDiffLine').textContent = `难度 · ${diffLabel()}`;
+  const unlocked = maxUnlocked(meta, total);
+  let sum = 0;
+  grid.innerHTML = '';
+  for (let lv = 1; lv <= total; lv++) {
+    const stars = levelStars(meta, lv);
+    sum += stars;
+    const b = document.createElement('button');
+    const locked = lv > unlocked;
+    b.className = `level-card${locked ? ' locked' : ''}${stars > 0 ? ' cleared' : ''}`;
+    b.innerHTML = `<span class="lv-no">第 ${lv} 关</span><span class="lv-waves">${levelWaves(lv)} 波</span><span class="lv-stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`;
+    b.disabled = locked;
+    b.dataset.level = String(lv);
+    if (!locked && onPick) b.addEventListener('click', () => onPick(lv));
+    grid.appendChild(b);
+  }
+  $('levelTotal').textContent = `★ ${sum} / ${total * 3}`;
+  return grid;
+}
 // ─── 皮肤界面 ────────────────────────────────────────────
 function renderSkins(meta, onPick) {
   const grid = $('skinGrid');
@@ -6402,6 +6522,14 @@ function openLoadout() {
   showScreen('screen-loadout');
 }
 
+function openLevels() {
+  renderLevels(meta, (lv) => {
+    ui.level = lv;
+    openLoadout();
+  });
+  showScreen('screen-levels');
+}
+
 function pickStart(opt) {
   ui.startItem = opt;
   renderStartOptions(startOptions, opt, pickStart);
@@ -6422,6 +6550,8 @@ function startRun() {
     difficulty: ui.diff,
     seed,
     startItem: { ...ui.startItem },
+    stageLevel: ui.mode === 'stage' ? ui.level : 1,
+    maxWave: ui.mode === 'stage' ? (ui.level <= 5 ? 5 : ui.level) : 0,
     skin: new URLSearchParams(location.search).get('skin') || meta.skins?.equipped || 'default',
     meta: devGod ? { hp: 4, atk: 3, speed: 1.4, crit: 0.3, potion: 3 } : metaBonuses(meta),
   });
@@ -6481,6 +6611,11 @@ function onRunEnd() {
   hidePause();
   const r = game.result;
   addStardust(meta, r.stardust);
+  if (r.won && r.mode === 'stage') {
+    const ratio = game.player.hp / game.player.maxHp;
+    r.stars = ratio >= 0.75 ? 3 : ratio >= 0.45 ? 2 : 1;
+    setLevelStars(meta, r.stageLevel || 1, r.stars);
+  }
   const isBest = recordResult(meta, r.mode, r.difficulty, r);
   saveMeta(meta);
   if (isBest) blip(880, 0.18, 'triangle', 0.05);
@@ -6626,12 +6761,16 @@ function boot() {
   renderTitle(meta);
   syncModeButtons();
   showScreen('screen-title');
+  const lp = new URLSearchParams(location.search);
+  if (lp.get('level')) ui.level = Math.max(1, Math.min(10, Number(lp.get('level')) || 1));
+  if (lp.get('levels') === '1') openLevels();
 
   document.querySelectorAll('.mode-btn').forEach((b) => {
     b.addEventListener('click', () => {
       ui.mode = b.dataset.mode;
       syncModeButtons();
       renderTitle(meta);
+      if (ui.mode === 'stage') openLevels();
     });
   });
   document.querySelectorAll('.diff-btn').forEach((b) => {
@@ -6644,7 +6783,17 @@ function boot() {
 
   document.getElementById('btnStart').addEventListener('click', () => {
     initAudio();
+    if (ui.mode === 'stage') { openLevels(); return; }
+  });
+  document.getElementById('levelGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('.level-card');
+    if (!b || b.disabled) return;
+    ui.level = Number(b.dataset.level);
     openLoadout();
+  });
+  document.getElementById('btnLevelBack').addEventListener('click', () => {
+    renderTitle(meta);
+    showScreen('screen-title');
   });
   document.getElementById('btnCamp').addEventListener('click', () => {
     renderCamp(meta, campBuy);
