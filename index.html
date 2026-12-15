@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -971,6 +971,85 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
   text-align: center;
 }
 
+/* ── 手机：面板放大 + 图鉴字号/间距 ────────────────── */
+@media (max-width: 900px) {
+  .screen { padding: 12px; }
+  .panel { width: 94%; max-width: 94%; max-height: 96%; padding: 20px 24px; }
+  .panel.wide { width: 96%; max-width: 96%; }
+  .settings-panel { width: 94%; }
+  .result-panel { width: 86%; }
+  .panel-actions { margin-top: 16px; }
+  .panel-sub { margin-bottom: 14px; }
+
+  .codex-body { max-height: 500px; padding-right: 6px; }
+  .codex-tabs { margin-bottom: 16px; }
+  .codex-item-head { margin-bottom: 14px; }
+  .dex-grid { gap: 14px; }
+  .dex-card { padding: 16px; }
+  .dex-name { font-size: 18px; }
+  .dex-desc { font-size: 14px; line-height: 1.65; min-height: 0; }
+  .dex-tag { font-size: 13px; }
+  .dex-stats { font-size: 13px; gap: 12px; }
+  .affix-row { padding: 11px 12px; gap: 14px; }
+  .affix-row + .affix-row { border-top: 1px solid var(--line-soft); }
+  .affix-name { font-size: 17px; min-width: 130px; }
+  .affix-desc { font-size: 14px; line-height: 1.65; }
+  .codex-stats { gap: 8px; margin: 4px 0 16px; }
+  .codex-stat em, .codex-stat b { font-size: 14px; }
+  .item-chip-btn { font-size: 14px; padding: 6px 12px; }
+}
+
+/* ── 手机：触控控件放大（B 方案）───────────────────── */
+@media (max-width: 900px) {
+  .icon-btn, .gear-btn { width: 48px; height: 48px; font-size: 18px; border-radius: 13px; }
+  #joy { width: 160px; height: 160px; }
+  #joyKnob { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+  .potion-btn { width: 64px; height: 64px; font-size: 24px; }
+  #layoutJoy { width: 160px; height: 160px; }
+  #layoutPotion { width: 64px; height: 64px; }
+  .layout-circle { width: 64px; height: 64px; }
+}
+
+/* 手机：图鉴面板固定高度，列表滚动，返回按钮始终可见 */
+@media (max-width: 900px) {
+  #screen-codex .panel { display: flex; flex-direction: column; height: 96%; }
+  #screen-codex .codex-body { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
+  #screen-codex .panel-actions { flex: 0 0 auto; }
+}
+
+/* 手机：面板宽度 80%、高度约 70% */
+@media (max-width: 900px) {
+  .panel { width: 80%; max-width: 80%; min-height: 70%; max-height: 90%; display: flex; flex-direction: column; }
+  .panel.wide { width: 80%; max-width: 80%; }
+  .settings-panel { width: 80%; }
+  .result-panel { width: 80%; }
+  .panel-actions { margin-top: auto; }
+  #screen-codex .panel { height: 70%; min-height: 0; }
+}
+
+/* 选词条页面：外层容器 */
+.levelup-panel {
+  display: flex; flex-direction: column; align-items: center; gap: 22px;
+  width: 100%;
+}
+
+/* 手机：与其它面板一致 80% 宽、约 70% 高 */
+@media (max-width: 900px) {
+  .levelup-panel {
+    width: 70%; min-height: 70%; max-height: 90%;
+    background: var(--panel); border: 1px solid var(--panel-line);
+    border-radius: 24px; padding: 20px 24px;
+    overflow-y: auto;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .levelup-panel .card-row { flex-direction: column; gap: 10px; }
+  .levelup-panel .up-card { width: 100%; min-height: 0; padding: 14px 16px; }
+  .levelup-panel .up-title { font-size: 18px; margin: 4px 0 0; }
+  .levelup-panel .up-desc { margin-top: 6px; }
+  .levelup-panel .up-tier-bar { margin-top: 8px; }
+}
+
 </style>
 </head>
 <body>
@@ -1178,11 +1257,13 @@ body, .logo-desc, .mode-name, .lo-head, .camp-name, .build-name,
 
   <!-- 升级三选一 -->
   <div id="levelup" class="overlay hidden">
-    <div class="levelup-head">
-      <span class="lv-badge" id="lvBadge">Lv.2</span>
-      <span>选择一张强化</span>
+    <div class="levelup-panel">
+      <div class="levelup-head">
+        <span class="lv-badge" id="lvBadge">Lv.2</span>
+        <span>选择一张强化</span>
+      </div>
+      <div id="cardRow" class="card-row"></div>
     </div>
-    <div id="cardRow" class="card-row"></div>
   </div>
 
   <!-- 暂停 / 本场详情 -->
@@ -6361,7 +6442,7 @@ function updateOrientation() {
   const show = isTouch && !rotateSkipped && !manualRotate && isPortraitViewport();
   hint.classList.toggle('hidden', !show);
 }
-window.addEventListener('resize', () => { fitStage(); setupCanvas(); updateOrientation(); });
+window.addEventListener('resize', () => { fitStage(); setupCanvas(); updateOrientation(); applyLayout(); });
 window.addEventListener('orientationchange', () => setTimeout(() => { fitStage(); updateOrientation(); }, 250));
 if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', () => { fitStage(); updateOrientation(); });
@@ -6435,7 +6516,8 @@ if (isTouch) {
     const dir = screenToGameDir(rawX, rawY);
     touchDir.x = Math.max(-1, Math.min(1, dir.x));
     touchDir.y = Math.max(-1, Math.min(1, dir.y));
-    joyKnob.style.transform = 'translate(' + (touchDir.x * 34) + 'px, ' + (touchDir.y * 34) + 'px)';
+    const travel = window.innerWidth <= 900 ? 46 : 34;
+    joyKnob.style.transform = 'translate(' + (touchDir.x * travel) + 'px, ' + (touchDir.y * travel) + 'px)';
   }, { passive: true });
 
   const endTouch = () => {
@@ -6784,11 +6866,6 @@ function boot() {
   document.getElementById('btnStart').addEventListener('click', () => {
     initAudio();
     if (ui.mode === 'stage') { openLevels(); return; }
-  });
-  document.getElementById('levelGrid').addEventListener('click', (e) => {
-    const b = e.target.closest('.level-card');
-    if (!b || b.disabled) return;
-    ui.level = Number(b.dataset.level);
     openLoadout();
   });
   document.getElementById('btnLevelBack').addEventListener('click', () => {
@@ -6803,7 +6880,11 @@ function boot() {
     renderTitle(meta);
     showScreen('screen-title');
   });
-  document.getElementById('btnLoadoutBack').addEventListener('click', () => showScreen('screen-title'));
+  document.getElementById('btnLoadoutBack').addEventListener('click', () => {
+    if (ui.mode === 'stage') { openLevels(); return; }
+    renderTitle(meta);
+    showScreen('screen-title');
+  });
   document.getElementById('btnGo').addEventListener('click', () => {
     initAudio();
     startRun();
@@ -6844,8 +6925,8 @@ function boot() {
   });
   // 布局：轮盘 / 药瓶位置
   applyLayout();
-  bindLayoutDrag(document.getElementById('layoutJoy'), 60, 60);
-  bindLayoutDrag(document.getElementById('layoutPotion'), 32, 32);
+  bindLayoutDrag(document.getElementById('layoutJoy'));
+  bindLayoutDrag(document.getElementById('layoutPotion'));
   document.getElementById('btnLayoutEdit').addEventListener('click', openLayoutEdit);
   document.getElementById('btnLayoutSave').addEventListener('click', saveLayout);
   document.getElementById('btnLayoutCancel').addEventListener('click', closeLayoutEdit);
@@ -6973,16 +7054,22 @@ try {
   if (raw) layout = { ...DEFAULT_LAYOUT, ...JSON.parse(raw) };
 } catch (e) { /* ignore */ }
 
+const isMobileUi = () => window.innerWidth <= 900;
+const joySize = () => (isMobileUi() ? 160 : 120);
+const potionSize = () => (isMobileUi() ? 64 : 52);
+
 function applyLayout() {
   const joy = document.getElementById('joy');
   if (joy) {
-    joy.style.left = (layout.joyX * 1280 - 60) + 'px';
-    joy.style.top = (layout.joyY * 720 - 60) + 'px';
+    const jr = joySize() / 2;
+    joy.style.left = (layout.joyX * 1280 - jr) + 'px';
+    joy.style.top = (layout.joyY * 720 - jr) + 'px';
   }
   const pot = document.getElementById('btnPotion');
   if (pot) {
-    pot.style.left = (layout.potionX * 1280 - 26) + 'px';
-    pot.style.top = (layout.potionY * 720 - 26) + 'px';
+    const pr = potionSize() / 2;
+    pot.style.left = (layout.potionX * 1280 - pr) + 'px';
+    pot.style.top = (layout.potionY * 720 - pr) + 'px';
     pot.style.right = 'auto';
     pot.style.bottom = 'auto';
   }
@@ -6991,18 +7078,24 @@ function applyLayout() {
 function placeLayoutHandles() {
   const lj = document.getElementById('layoutJoy');
   const lp = document.getElementById('layoutPotion');
-  lj.style.left = (layout.joyX * 1280 - 60) + 'px';
-  lj.style.top = (layout.joyY * 720 - 60) + 'px';
-  lp.style.left = (layout.potionX * 1280 - 32) + 'px';
-  lp.style.top = (layout.potionY * 720 - 32) + 'px';
+  const jh = (lj.offsetWidth || joySize()) / 2;
+  const ph = (lp.offsetWidth || potionSize()) / 2;
+  lj.style.left = (layout.joyX * 1280 - jh) + 'px';
+  lj.style.top = (layout.joyY * 720 - jh) + 'px';
+  lp.style.left = (layout.potionX * 1280 - ph) + 'px';
+  lp.style.top = (layout.potionY * 720 - ph) + 'px';
 }
 
-function bindLayoutDrag(el, hw, hh) {
+function bindLayoutDrag(el) {
   let drag = null;
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-    drag = { px: e.clientX, py: e.clientY, left: parseFloat(el.style.left) || 0, top: parseFloat(el.style.top) || 0 };
+    drag = {
+      px: e.clientX, py: e.clientY,
+      left: parseFloat(el.style.left) || 0, top: parseFloat(el.style.top) || 0,
+      hw: el.offsetWidth / 2, hh: el.offsetHeight / 2,
+    };
   });
   el.addEventListener('pointermove', (e) => {
     if (!drag) return;
@@ -7010,8 +7103,8 @@ function bindLayoutDrag(el, hw, hh) {
     const scale = stageRect.width / 1280;
     let nx = drag.left + (e.clientX - drag.px) / scale;
     let ny = drag.top + (e.clientY - drag.py) / scale;
-    nx = Math.max(-30, Math.min(1280 - hw * 2 + 30, nx));
-    ny = Math.max(-30, Math.min(720 - hh * 2 + 30, ny));
+    nx = Math.max(-30, Math.min(1280 - drag.hw * 2 + 30, nx));
+    ny = Math.max(-30, Math.min(720 - drag.hh * 2 + 30, ny));
     el.style.left = nx + 'px';
     el.style.top = ny + 'px';
   });
@@ -7022,8 +7115,8 @@ function bindLayoutDrag(el, hw, hh) {
 
 function openLayoutEdit() {
   hidePause();
-  placeLayoutHandles();
   document.getElementById('layoutEdit').classList.remove('hidden');
+  placeLayoutHandles();
 }
 
 function closeLayoutEdit() {
@@ -7035,10 +7128,10 @@ function closeLayoutEdit() {
 function saveLayout() {
   const lj = document.getElementById('layoutJoy');
   const lp = document.getElementById('layoutPotion');
-  layout.joyX = ((parseFloat(lj.style.left) || 0) + 60) / 1280;
-  layout.joyY = ((parseFloat(lj.style.top) || 0) + 60) / 720;
-  layout.potionX = ((parseFloat(lp.style.left) || 0) + 32) / 1280;
-  layout.potionY = ((parseFloat(lp.style.top) || 0) + 32) / 720;
+  layout.joyX = ((parseFloat(lj.style.left) || 0) + lj.offsetWidth / 2) / 1280;
+  layout.joyY = ((parseFloat(lj.style.top) || 0) + lj.offsetHeight / 2) / 720;
+  layout.potionX = ((parseFloat(lp.style.left) || 0) + lp.offsetWidth / 2) / 1280;
+  layout.potionY = ((parseFloat(lp.style.top) || 0) + lp.offsetHeight / 2) / 720;
   try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); } catch (e) { /* ignore */ }
   applyLayout();
   closeLayoutEdit();
